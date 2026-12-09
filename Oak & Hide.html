@@ -1,0 +1,549 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Oak &amp; Hide</title>
+<meta name="claude:search" content="A demo storefront for a fictional handmade leather belt shop called Oak & Hide. Browse four belts, pick a color and size, add to a working cart mockup with a running total, and read the shop's made-up story. Warm earthy colors with stitched-leather details. Practice site with no real checkout.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600;700&family=Work+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout concept: a workshop catalog. Dashed "stitch" seams divide sections; product art sits on tan hide panels. */
+:root {
+  --bg: #ece3d3;
+  --surface: #f6efe2;
+  --ink: #2b1d14;
+  --muted: #6a5646;
+  --leather: #7a4521;
+  --on-leather: #fff6e8;
+  --moss: #4b5a2f;
+  --line: #c9b697;
+  --art: #dccbac;
+  --grain: rgba(90, 60, 30, 0.07);
+  --focus: #1f5f8b;
+  --display: 'Zilla Slab', Georgia, serif;
+  --body: 'Work Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1d1510; --surface: #281c15; --ink: #efe3d0; --muted: #b19d86;
+    --leather: #c88a52; --on-leather: #1d1510; --moss: #a3b070; --line: #4a382b;
+    --art: #3a2a1e; --grain: rgba(255, 220, 170, 0.05); --focus: #8cc4e8;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1d1510; --surface: #281c15; --ink: #efe3d0; --muted: #b19d86;
+  --leather: #c88a52; --on-leather: #1d1510; --moss: #a3b070; --line: #4a382b;
+  --art: #3a2a1e; --grain: rgba(255, 220, 170, 0.05); --focus: #8cc4e8;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 16px/1.6 var(--body);
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+  z-index: 10; background: var(--surface);
+}
+img, svg { max-width: 100%; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.12; text-wrap: balance; margin: 0; }
+p { margin: 0; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.wrap {
+  max-width: 1120px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+section { scroll-margin-top: 76px; }
+.section-pad { padding-block: 56px; }
+.eyebrow { font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--moss); font-weight: 600; margin-bottom: 8px; }
+.section-head { display: flex; flex-direction: column; gap: 6px; margin-bottom: 28px; max-width: 60ch; }
+.section-head h2 { font-size: clamp(1.7rem, 4vw, 2.4rem); }
+.section-head p { color: var(--muted); }
+.seam { border: 0; border-top: 2px dashed var(--line); margin: 0; }
+
+/* Header */
+.site-header {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 11;
+  background: var(--surface); border-bottom: 2px dashed var(--line);
+}
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 10px; }
+.brand { display: flex; align-items: center; gap: 8px; font: 700 1.4rem/1 var(--display); text-decoration: none; }
+.brand svg { width: 24px; height: 24px; flex: none; }
+.nav { display: flex; align-items: center; gap: 20px; }
+.nav a.link { text-decoration: none; font-weight: 500; }
+.nav a.link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.cart-link {
+  display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 600;
+  border: 1.5px solid var(--ink); border-radius: 4px; padding: 6px 12px;
+}
+.cart-link:hover { background: var(--ink); color: var(--bg); }
+.count {
+  display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px;
+  border-radius: 11px; background: var(--leather); color: var(--on-leather); font-size: .8rem;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 560px) { .nav a.link { display: none; } }
+
+/* Buttons */
+.btn {
+  display: inline-block; background: var(--leather); color: var(--on-leather); border: 2px solid var(--leather);
+  border-radius: 4px; padding: .8rem 1.5rem; font: 600 1rem/1.2 var(--body); cursor: pointer; text-decoration: none;
+  text-align: center; transition: filter .15s;
+}
+.btn:hover { filter: brightness(1.12); }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--ink); }
+.btn.ghost:hover { background: var(--ink); color: var(--bg); filter: none; }
+.btn[disabled] { opacity: .55; cursor: not-allowed; filter: none; }
+
+/* Hero */
+.hero { background: var(--bg); }
+.hero-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 36px; align-items: center; padding-block: 56px; }
+.hero-copy { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.hero h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); font-weight: 700; }
+.hero p.lead { font-size: 1.12rem; color: var(--muted); max-width: 46ch; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 6px 0 0; padding: 0; list-style: none; font-size: .9rem; color: var(--muted); }
+.facts li::before { content: "\2726\00a0"; color: var(--moss); }
+.hero-art {
+  position: relative; min-width: 0; background: var(--art); border-radius: 6px;
+  background-image: repeating-linear-gradient(100deg, var(--grain) 0 2px, transparent 2px 9px);
+  outline: 2px dashed var(--line); outline-offset: -12px; padding: 28px 18px;
+}
+.stamp { position: absolute; right: 14px; bottom: 14px; width: 104px; height: 104px; transform: rotate(10deg); color: var(--moss); }
+
+/* Catalog */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 22px; }
+.card { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; min-width: 0; }
+.card .art {
+  background: var(--art); background-image: repeating-linear-gradient(100deg, var(--grain) 0 2px, transparent 2px 9px);
+  padding: 14px 8px;
+}
+.card-body { display: flex; flex-direction: column; gap: 10px; padding: 16px; flex: 1; }
+.card-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.card h3 { font-size: 1.3rem; }
+.price { font: 600 1.1rem var(--body); font-variant-numeric: tabular-nums; }
+.card p { color: var(--muted); font-size: .95rem; }
+.dots { display: flex; gap: 6px; }
+.dot { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .35); }
+.card .btn { margin-top: auto; padding: .6rem 1rem; }
+
+/* Detail */
+.detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 36px; align-items: start; }
+.detail-art { min-width: 0; position: sticky; top: 84px; }
+@media (max-width: 719px) { .detail-art { position: static; } }
+.panel-art {
+  background: var(--art); background-image: repeating-linear-gradient(100deg, var(--grain) 0 2px, transparent 2px 9px);
+  border-radius: 6px; padding: 26px 14px 14px; outline: 2px dashed var(--line); outline-offset: -10px;
+}
+.art-note { font-size: .82rem; color: var(--muted); text-align: center; padding: 4px 0 8px; }
+.detail-info { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.detail-info h2 { font-size: clamp(1.8rem, 4vw, 2.5rem); }
+.detail-info .price { font-size: 1.5rem; }
+.detail-info .desc { color: var(--muted); max-width: 52ch; }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
+legend span { font-weight: 400; color: var(--muted); }
+.swatches, .sizes { display: flex; flex-wrap: wrap; gap: 10px; }
+.swatch {
+  width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--line); padding: 0; cursor: pointer;
+  box-shadow: inset 0 0 0 3px var(--surface);
+}
+.swatch[aria-pressed="true"] { border-color: var(--ink); }
+.size {
+  min-width: 48px; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 4px; background: var(--surface);
+  color: var(--ink); font: 500 .95rem var(--body); cursor: pointer; font-variant-numeric: tabular-nums;
+}
+.size:hover { border-color: var(--ink); }
+.size[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.buy-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.stepper { display: inline-flex; align-items: center; border: 1.5px solid var(--line); border-radius: 4px; background: var(--surface); }
+.stepper button {
+  width: 38px; height: 40px; border: 0; background: transparent; color: var(--ink); font-size: 1.2rem; cursor: pointer;
+}
+.stepper button:hover { background: var(--line); }
+.stepper output { min-width: 32px; text-align: center; font-variant-numeric: tabular-nums; font-weight: 600; }
+.msg { color: var(--moss); font-weight: 500; min-height: 1.6em; }
+.specs { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; margin: 0; padding-top: 16px; border-top: 2px dashed var(--line); }
+.specs dt { color: var(--muted); }
+.specs dd { margin: 0; }
+.tip { font-size: .9rem; color: var(--muted); }
+
+/* Cart */
+.cart-wrap { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr); gap: 28px; align-items: start; }
+@media (max-width: 800px) { .cart-wrap { grid-template-columns: minmax(0, 1fr); } }
+.cart-list { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+.row { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; gap: 8px 16px; align-items: center; padding: 14px 16px; }
+.row + .row { border-top: 2px dashed var(--line); }
+.thumb { background: var(--art); border-radius: 4px; padding: 4px; }
+.row h3 { font-size: 1.1rem; }
+.row .meta { color: var(--muted); font-size: .9rem; }
+.row .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 8px; }
+.row .line-total { font-weight: 600; font-variant-numeric: tabular-nums; align-self: start; }
+.linkbtn { background: none; border: 0; padding: 0; color: var(--muted); font: inherit; font-size: .9rem; text-decoration: underline; cursor: pointer; }
+.linkbtn:hover { color: var(--ink); }
+@media (max-width: 480px) {
+  .row { grid-template-columns: 72px minmax(0, 1fr); }
+  .row .line-total { grid-column: 2; }
+}
+.empty { padding: 32px 20px; text-align: center; color: var(--muted); display: flex; flex-direction: column; gap: 14px; align-items: center; }
+.summary { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+.summary h3 { font-size: 1.3rem; }
+.sum-row { display: flex; justify-content: space-between; gap: 12px; font-variant-numeric: tabular-nums; }
+.sum-row.total { border-top: 2px dashed var(--line); padding-top: 12px; font: 700 1.25rem var(--display); }
+.note { font-size: .85rem; color: var(--muted); }
+
+/* About */
+.about-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 36px; align-items: start; }
+.about-grid p + p { margin-top: 14px; }
+.about-copy { color: var(--muted); max-width: 58ch; min-width: 0; }
+.about-points { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; min-width: 0; }
+.about-points li { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 16px 18px; }
+.about-points b { display: block; font: 600 1.1rem var(--display); margin-bottom: 2px; }
+.about-points span { color: var(--muted); font-size: .95rem; }
+
+/* Footer */
+footer { background: var(--surface); border-top: 2px dashed var(--line); }
+.foot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 28px; padding-block: 40px; }
+footer h3 { font-size: 1.1rem; margin-bottom: 8px; }
+footer address { font-style: normal; color: var(--muted); }
+footer .legal { grid-column: 1 / -1; border-top: 2px dashed var(--line); padding-top: 16px; font-size: .85rem; color: var(--muted); }
+</style>
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="#top" aria-label="Oak &amp; Hide home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9c0-3 3.5-4.5 8-4.5S20 6 20 9z" fill="var(--leather)"/><path d="M5.5 9.5h13c0 6-3 11-6.5 11S5.5 15.5 5.5 9.5z" fill="var(--moss)"/><path d="M12 4.5V2" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <span>Oak &amp; Hide</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a class="link" href="#shop">Shop</a>
+      <a class="link" href="#about">About</a>
+      <a class="cart-link" href="#cart" aria-label="View cart"><span>Cart</span> <span class="count" id="cartCount">0</span></a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" aria-labelledby="heroTitle">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">Handmade leather belts</p>
+        <h1 id="heroTitle">Cut, stitched and burnished at the bench.</h1>
+        <p class="lead">Welcome to Oak &amp; Hide. Every belt starts as a single piece of full-grain hide and gets finished by hand, so it gets better the longer you wear it.</p>
+        <div class="cta-row">
+          <a class="btn" href="#shop">Shop Belts</a>
+          <a class="btn ghost" href="#about">Our story</a>
+        </div>
+        <ul class="facts">
+          <li>Full-grain hides</li>
+          <li>Solid hardware</li>
+          <li>Waist sizes 30&ndash;44</li>
+        </ul>
+      </div>
+      <div class="hero-art" id="heroArt">
+        <svg class="stamp" viewBox="0 0 120 120" aria-hidden="true">
+          <defs><path id="ring" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0"/></defs>
+          <circle cx="60" cy="60" r="57" fill="none" stroke="currentColor" stroke-width="2.5"/>
+          <circle cx="60" cy="60" r="31" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3"/>
+          <text font-family="Zilla Slab, Georgia, serif" font-size="11.5" font-weight="700" letter-spacing="2.2" fill="currentColor"><textPath href="#ring">HAND STITCHED &#183; PRACTICE SHOP &#183; </textPath></text>
+          <text x="60" y="66" text-anchor="middle" font-family="Zilla Slab, Georgia, serif" font-size="17" font-weight="700" fill="currentColor">O&amp;H</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <hr class="seam">
+
+  <section id="shop" class="section-pad" aria-labelledby="shopTitle">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">The belt rack</p>
+        <h2 id="shopTitle">Four belts, made to be worn daily</h2>
+        <p>Pick one to see colors and sizes. Prices are made up for this demo.</p>
+      </div>
+      <div class="grid" id="catalog"></div>
+    </div>
+  </section>
+
+  <hr class="seam">
+
+  <section id="detail" class="section-pad" aria-label="Product details">
+    <div class="wrap detail-grid">
+      <div class="detail-art" id="detailArt"></div>
+      <div class="detail-info" id="detailInfo"></div>
+    </div>
+  </section>
+
+  <hr class="seam">
+
+  <section id="cart" class="section-pad" aria-labelledby="cartTitle">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Your cart</p>
+        <h2 id="cartTitle">Ready when you are</h2>
+        <p>This cart is a mockup. It starts with one sample belt so you can see how it works.</p>
+      </div>
+      <div class="cart-wrap">
+        <div class="cart-list" id="cartList"></div>
+        <aside class="summary" aria-label="Order summary" id="cartSummary"></aside>
+      </div>
+    </div>
+  </section>
+
+  <hr class="seam">
+
+  <section id="about" class="section-pad" aria-labelledby="aboutTitle">
+    <div class="wrap about-grid">
+      <div>
+        <p class="eyebrow">About the shop</p>
+        <h2 id="aboutTitle" style="font-size: clamp(1.7rem, 4vw, 2.4rem); margin-bottom: 16px;">A one-bench workshop, imagined</h2>
+        <div class="about-copy">
+          <p>Oak &amp; Hide is a made-up leather shop, built for practice. In our story, it began with a single bench, a stack of hides and a habit of making belts for friends who wanted one that would last.</p>
+          <p>The belts here are cut from full-grain leather, edged by hand and stitched with waxed thread. Nothing is rushed. Each belt is meant to darken, soften and take on the shape of the person wearing it.</p>
+          <p>None of it is real. The products, prices and contact details on this page are placeholders.</p>
+        </div>
+      </div>
+      <ul class="about-points">
+        <li><b>Vegetable-tanned hides</b><span>Thick, firm leather that develops a patina with wear.</span></li>
+        <li><b>Hand-burnished edges</b><span>Rubbed smooth with water and wax, never painted over.</span></li>
+        <li><b>Hardware you can swap</b><span>Buckles attach with snaps, so a belt can outlast its first buckle.</span></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer id="contact">
+  <div class="wrap foot-grid">
+    <div>
+      <h3>Oak &amp; Hide</h3>
+      <address>
+        100 Placeholder Lane<br>
+        Sampletown, ST 00000
+      </address>
+    </div>
+    <div>
+      <h3>Get in touch</h3>
+      <address>
+        Phone: (555) 010-0199<br>
+        Email: hello@oakandhide.example
+      </address>
+    </div>
+    <div>
+      <h3>Shop hours</h3>
+      <address>
+        Mon&ndash;Fri, 9 am&ndash;5 pm<br>
+        Sat, 10 am&ndash;2 pm
+      </address>
+    </div>
+    <p class="legal">Oak &amp; Hide is a fictional shop for practice. Products, prices, hours and contact details are made up. There is no real checkout and no payments are taken.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var PRODUCTS = [
+    {
+      id: 'homestead', name: 'The Homestead', price: 68, h: 38, metal: '#b8893b', thread: '#f1e2c0', tooled: false,
+      short: 'The everyday belt. Full-grain leather with a solid brass buckle.',
+      long: 'The belt we would tell you to start with. Cut from a single full-grain hide, burnished at the edges and stitched by hand with waxed thread. The brass buckle unsnaps, so you can swap it later.',
+      colors: [{ n: 'Saddle Tan', c: '#a8672f' }, { n: 'Chestnut', c: '#6b3a1f' }, { n: 'Espresso', c: '#33201a' }],
+      specs: [['Width', '1.5 in'], ['Leather', '9–10 oz full-grain'], ['Hardware', 'Solid brass, snap-off'], ['Edges', 'Burnished, hand-stitched']]
+    },
+    {
+      id: 'fieldhand', name: 'The Fieldhand', price: 84, h: 46, metal: '#4a4a46', thread: '#e8d6ae', tooled: false,
+      short: 'A wide, heavy belt for tool pouches and long days.',
+      long: 'A wide work belt that does not stretch out. The thick leather holds its shape under a loaded pouch, and the roller buckle opens and closes without pinching.',
+      colors: [{ n: 'Natural Tan', c: '#b98450' }, { n: 'Tobacco', c: '#7b4a25' }, { n: 'Forest Oil', c: '#3c4a2c' }],
+      specs: [['Width', '1.75 in'], ['Leather', '11–12 oz full-grain'], ['Hardware', 'Black iron roller buckle'], ['Edges', 'Burnished, double-stitched']]
+    },
+    {
+      id: 'parlor', name: 'The Parlor', price: 58, h: 28, metal: '#a7a7a0', thread: '#efe3c8', tooled: false,
+      short: 'A slim dress belt that sits flat under a jacket.',
+      long: 'A slim dress belt with a clean burnished edge and a quiet antique-nickel buckle. It sits flat under a jacket and ages to a soft shine.',
+      colors: [{ n: 'Chestnut', c: '#6b3a1f' }, { n: 'Espresso', c: '#33201a' }, { n: 'Oxblood', c: '#5a2420' }],
+      specs: [['Width', '1.125 in'], ['Leather', '7–8 oz full-grain'], ['Hardware', 'Antique nickel, snap-off'], ['Edges', 'Burnished, hand-stitched']]
+    },
+    {
+      id: 'acorn', name: 'The Acorn', price: 92, h: 38, metal: '#b8893b', thread: '#f1e2c0', tooled: true,
+      short: 'Hand-stamped with a row of acorns, one impression at a time.',
+      long: 'Our hand-stamped belt, with a row of acorns pressed into the leather. Each impression lands a little differently, which is the point.',
+      colors: [{ n: 'Natural Tan', c: '#c08c58' }, { n: 'Saddle Tan', c: '#a8672f' }, { n: 'Tobacco', c: '#7b4a25' }],
+      specs: [['Width', '1.5 in'], ['Leather', '9–10 oz full-grain'], ['Hardware', 'Solid brass, snap-off'], ['Detail', 'Hand-stamped acorn border']]
+    }
+  ];
+  var SIZES = ['30', '32', '34', '36', '38', '40', '42', '44'];
+
+  var uid = 0;
+  function $(s) { return document.querySelector(s); }
+  function money(n) { return '$' + n.toFixed(2); }
+  function byId(id) { for (var i = 0; i < PRODUCTS.length; i++) if (PRODUCTS[i].id === id) return PRODUCTS[i]; }
+
+  function beltSVG(p, color, label) {
+    var id = 'b' + (uid++);
+    var cy = 100, y0 = cy - p.h / 2, y1 = cy + p.h / 2;
+    var body = 'M52 ' + y0 + ' H350 L390 ' + cy + ' L350 ' + y1 + ' H52 Z';
+    var sy = p.h >= 44 ? 9 : 7;
+    var holes = '';
+    for (var i = 0; i < 5; i++) holes += '<circle cx="' + (272 + i * 18) + '" cy="' + cy + '" r="3.6" fill="rgba(0,0,0,.55)"/>';
+    var tool = '';
+    if (p.tooled) {
+      for (var x = 98; x <= 250; x += 26) {
+        tool += '<g transform="translate(' + x + ' ' + cy + ')" fill="none" stroke="rgba(0,0,0,.4)" stroke-width="1.6" stroke-linecap="round">' +
+          '<ellipse cx="0" cy="3" rx="5" ry="6.5"/><path d="M-6 -3 Q0 -9 6 -3"/><path d="M0 -8 V-11"/></g>';
+      }
+    }
+    var m = p.metal;
+    return '<svg viewBox="0 0 400 200" role="img" aria-label="' + label + '" xmlns="http://www.w3.org/2000/svg">' +
+      '<defs>' +
+      '<linearGradient id="' + id + 'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".24"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>' +
+      '<filter id="' + id + 's" x="-10%" y="-40%" width="120%" height="190%"><feDropShadow dx="0" dy="6" stdDeviation="4" flood-color="#000" flood-opacity=".32"/></filter>' +
+      '</defs>' +
+      '<g transform="rotate(-3 200 100)">' +
+      '<path d="' + body + '" fill="' + color + '" stroke="' + color + '" stroke-width="2" stroke-linejoin="round" filter="url(#' + id + 's)"/>' +
+      '<path d="' + body + '" fill="url(#' + id + 'g)"/>' +
+      '<path d="' + body + '" fill="none" stroke="rgba(0,0,0,.3)" stroke-width="1.2" stroke-linejoin="round"/>' +
+      '<line x1="78" y1="' + (y0 + sy) + '" x2="346" y2="' + (y0 + sy) + '" stroke="' + p.thread + '" stroke-width="1.8" stroke-dasharray="6 4" opacity=".9"/>' +
+      '<line x1="78" y1="' + (y1 - sy) + '" x2="346" y2="' + (y1 - sy) + '" stroke="' + p.thread + '" stroke-width="1.8" stroke-dasharray="6 4" opacity=".9"/>' +
+      tool + holes +
+      '<rect x="14" y="' + (y0 - 9) + '" width="62" height="' + (p.h + 18) + '" rx="9" fill="none" stroke="' + m + '" stroke-width="7"/>' +
+      '<line x1="45" y1="' + (y0 - 9) + '" x2="45" y2="' + (y1 + 9) + '" stroke="' + m + '" stroke-width="6"/>' +
+      '<rect x="44" y="' + (cy - 2.5) + '" width="44" height="5" rx="2.5" fill="' + m + '"/>' +
+      '<rect x="14" y="' + (y0 - 9) + '" width="62" height="3" rx="1.5" fill="#fff" opacity=".28"/>' +
+      '</g></svg>';
+  }
+
+  var state = { id: 'homestead', color: 0, size: '34', qty: 1, msg: '' };
+  var cart = [{ id: 'homestead', color: 1, size: '34', qty: 1 }];
+
+  function renderCatalog() {
+    var html = '';
+    PRODUCTS.forEach(function (p) {
+      var dots = p.colors.map(function (c) { return '<span class="dot" style="background:' + c.c + '" title="' + c.n + '"></span>'; }).join('');
+      html += '<article class="card">' +
+        '<div class="art">' + beltSVG(p, p.colors[0].c, p.name + ' belt in ' + p.colors[0].n) + '</div>' +
+        '<div class="card-body">' +
+        '<div class="card-top"><h3>' + p.name + '</h3><span class="price">' + money(p.price) + '</span></div>' +
+        '<p>' + p.short + '</p>' +
+        '<div class="dots" aria-label="' + p.colors.length + ' colors available">' + dots + '</div>' +
+        '<button class="btn ghost" data-act="view" data-v="' + p.id + '">View details</button>' +
+        '</div></article>';
+    });
+    $('#catalog').innerHTML = html;
+    $('#heroArt').insertAdjacentHTML('afterbegin', beltSVG(byId('homestead'), '#a8672f', 'The Homestead belt in Saddle Tan'));
+  }
+
+  function refocus(sel) {
+    if (!sel) return;
+    var el = $(sel);
+    if (el) el.focus({ preventScroll: true });
+  }
+
+  function renderDetail(focusSel) {
+    var p = byId(state.id), col = p.colors[state.color];
+    $('#detailArt').innerHTML = '<div class="panel-art">' + beltSVG(p, col.c, p.name + ' belt in ' + col.n) +
+      '<p class="art-note">Shown in ' + col.n + '</p></div>';
+
+    var sw = p.colors.map(function (c, i) {
+      return '<button class="swatch" style="background:' + c.c + '" data-act="color" data-v="' + i + '" aria-label="' + c.n + '" aria-pressed="' + (i === state.color) + '"></button>';
+    }).join('');
+    var sz = SIZES.map(function (s) {
+      return '<button class="size" data-act="size" data-v="' + s + '" aria-pressed="' + (s === state.size) + '">' + s + '</button>';
+    }).join('');
+    var specs = p.specs.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('');
+
+    $('#detailInfo').innerHTML =
+      '<div><p class="eyebrow">Product details</p><h2>' + p.name + '</h2></div>' +
+      '<p class="price">' + money(p.price) + '</p>' +
+      '<p class="desc">' + p.long + '</p>' +
+      '<fieldset><legend>Color: <span>' + col.n + '</span></legend><div class="swatches">' + sw + '</div></fieldset>' +
+      '<fieldset><legend>Waist size: <span>' + state.size + ' in</span></legend><div class="sizes">' + sz + '</div>' +
+      '<p class="tip" style="margin-top:8px">Not sure? Measure your favorite belt from the buckle fold to the hole you use most.</p></fieldset>' +
+      '<div class="buy-row">' +
+      '<div class="stepper" role="group" aria-label="Quantity"><button data-act="qty" data-d="-1" aria-label="Decrease quantity">−</button><output aria-live="polite">' + state.qty + '</output><button data-act="qty" data-d="1" aria-label="Increase quantity">+</button></div>' +
+      '<button class="btn" data-act="add">Add to Cart</button>' +
+      '</div>' +
+      '<p class="msg" role="status" aria-live="polite">' + state.msg + '</p>' +
+      '<dl class="specs">' + specs + '</dl>';
+    refocus(focusSel);
+  }
+
+  function renderCart(focusSel) {
+    var count = 0, subtotal = 0;
+    cart.forEach(function (it) { count += it.qty; subtotal += it.qty * byId(it.id).price; });
+    $('#cartCount').textContent = count;
+
+    var list = $('#cartList');
+    if (!cart.length) {
+      list.innerHTML = '<div class="empty"><p>Your cart is empty.</p><a class="btn ghost" href="#shop">Shop Belts</a></div>';
+    } else {
+      list.innerHTML = cart.map(function (it, i) {
+        var p = byId(it.id), c = p.colors[it.color];
+        return '<div class="row">' +
+          '<div class="thumb">' + beltSVG(p, c.c, p.name + ' in ' + c.n) + '</div>' +
+          '<div><h3>' + p.name + '</h3><p class="meta">' + c.n + ' · Size ' + it.size + ' · ' + money(p.price) + ' each</p>' +
+          '<div class="controls"><div class="stepper" role="group" aria-label="Quantity for ' + p.name + '">' +
+          '<button data-act="dec" data-i="' + i + '" aria-label="Decrease quantity">−</button><output>' + it.qty + '</output>' +
+          '<button data-act="inc" data-i="' + i + '" aria-label="Increase quantity">+</button></div>' +
+          '<button class="linkbtn" data-act="remove" data-i="' + i + '">Remove</button></div></div>' +
+          '<div class="line-total">' + money(p.price * it.qty) + '</div></div>';
+      }).join('');
+    }
+
+    $('#cartSummary').innerHTML =
+      '<h3>Order summary</h3>' +
+      '<div class="sum-row"><span>Subtotal (' + count + (count === 1 ? ' item' : ' items') + ')</span><span>' + money(subtotal) + '</span></div>' +
+      '<div class="sum-row"><span>Shipping</span><span>Free (demo)</span></div>' +
+      '<div class="sum-row total"><span>Total</span><span>' + money(subtotal) + '</span></div>' +
+      '<button class="btn" disabled>Checkout unavailable</button>' +
+      '<p class="note">Practice site only. There is no checkout, and no payment is taken.</p>';
+    refocus(focusSel);
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-act]');
+    if (!t) return;
+    var act = t.dataset.act, v = t.dataset.v, i = parseInt(t.dataset.i, 10);
+    if (act === 'view') {
+      state = { id: v, color: 0, size: state.size, qty: 1, msg: '' };
+      renderDetail();
+      $('#detail').scrollIntoView();
+    } else if (act === 'color') {
+      state.color = parseInt(v, 10); state.msg = '';
+      renderDetail('[data-act="color"][data-v="' + v + '"]');
+    } else if (act === 'size') {
+      state.size = v; state.msg = '';
+      renderDetail('[data-act="size"][data-v="' + v + '"]');
+    } else if (act === 'qty') {
+      state.qty = Math.min(10, Math.max(1, state.qty + parseInt(t.dataset.d, 10))); state.msg = '';
+      renderDetail('[data-act="qty"][data-d="' + t.dataset.d + '"]');
+    } else if (act === 'add') {
+      var p = byId(state.id), found = null;
+      cart.forEach(function (it) { if (it.id === state.id && it.color === state.color && it.size === state.size) found = it; });
+      if (found) found.qty = Math.min(20, found.qty + state.qty);
+      else cart.push({ id: state.id, color: state.color, size: state.size, qty: state.qty });
+      state.msg = 'Added ' + state.qty + ' × ' + p.name + ' (' + p.colors[state.color].n + ', size ' + state.size + ') to your cart.';
+      renderCart();
+      renderDetail('[data-act="add"]');
+    } else if (act === 'inc') {
+      cart[i].qty = Math.min(20, cart[i].qty + 1);
+      renderCart('[data-act="inc"][data-i="' + i + '"]');
+    } else if (act === 'dec') {
+      cart[i].qty = Math.max(1, cart[i].qty - 1);
+      renderCart('[data-act="dec"][data-i="' + i + '"]');
+    } else if (act === 'remove') {
+      cart.splice(i, 1);
+      renderCart();
+    }
+  });
+
+  renderCatalog();
+  renderDetail();
+  renderCart();
+})();
+</script>
+
+</body></html>
